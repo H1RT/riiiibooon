@@ -119,6 +119,9 @@ For inquiries or permissions, contact daniel@section.store
   assign arrow_hover_effect = section.settings.arrow_hover_effect
   assign arrow_mt = section.settings.arrow_mt
   assign arrow_mt_mobile = section.settings.arrow_mt_mobile
+  assign badge_text = section.settings.badge_text
+  assign ribbon_variant = section.settings.ribbon_variant
+  assign show_ribbon_preview = section.settings.show_ribbon_preview
 -%}
 
 {%- style -%}
@@ -776,101 +779,349 @@ For inquiries or permissions, contact daniel@section.store
 /* make sure the media wrapper is the positioning context */
 .collection-media-{{ section.id }} { position: relative; }
 
-/* the wrapper sits a little down from the top and a little past the right edge,
-   tunable via CSS custom properties so it still reads as a wrap while staying
-   inside an overflow:hidden container */
+/* minimal satin-inspired redesign */
 .corner-ribbon.corner-ribbon--tr{
   --ribbon-width: 30rem;
-  --ribbon-offset: 3.6rem;
-  --ribbon-top: 15.35rem;
+  --ribbon-offset: 3.4rem;
+  --ribbon-top: 15rem;
+  --ribbon-band-bg: linear-gradient(135deg, #cf3f55 0%, #8a1730 100%);
+  --ribbon-tail-bg: linear-gradient(135deg, #a70f39 0%, #630a22 100%);
+  --ribbon-text-color: #ffffff;
+  --ribbon-outline: rgba(255, 255, 255, 0.28);
+  --ribbon-shadow: 0 18px 32px rgba(137, 17, 51, 0.25);
+  --ribbon-text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+  --ribbon-bow-loop: linear-gradient(135deg, #ff7b9c 0%, #c9184a 95%);
+  --ribbon-bow-knot: linear-gradient(135deg, #ffc2d1 0%, #c9184a 100%);
+  --ribbon-bow-tail: linear-gradient(135deg, #c9184a 0%, #891133 100%);
   position: absolute;
   z-index: 9;
-  top: var(--ribbon-top);
-  right: calc(var(--ribbon-offset) * -1);
-  width: var(--ribbon-width);
+  top: var(--ribbon-top, 15rem);
+  right: calc(var(--ribbon-offset, 3.4rem) * -1);
+  width: clamp(16rem, 40vw, var(--ribbon-width, 30rem));
   transform: rotate(45deg);
   transform-origin: 100% 0;
-  pointer-events: none;      /* won’t block clicks on the product */
+  pointer-events: none;
 }
 
-/* the visible band */
 .corner-ribbon__text{
+  position: relative;
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 6px;
-
-  width: 100%;
-  background: #000;
-  color: #fff;
-  font-family: 'Open Sans', system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  gap: 0.85rem;
+  padding: 0.7rem 1.9rem 0.7rem 1.25rem;
+  min-height: 2.6rem;
+  background: var(--ribbon-band-bg);
+  color: var(--ribbon-text-color);
+  border-radius: 999px;
+  border: 1px solid var(--ribbon-outline);
+  box-shadow: var(--ribbon-shadow);
+  text-shadow: var(--ribbon-text-shadow, none);
+  font-family: 'Open Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   font-weight: 600;
-  letter-spacing: .3px;
-  line-height: 1.2;
-  font-size: 12px;
-  padding: 10px 0;
-
-  border-top: 2px solid #d4af37;   /* gold edges only */
-  border-bottom: 2px solid #d4af37;
-  box-shadow: 0 4px 10px rgba(0,0,0,.25);
-  text-align: center;
+  letter-spacing: 0.12em;
+  font-size: clamp(0.62rem, 1.4vw, 0.82rem);
+  line-height: 1.15;
   white-space: nowrap;
-  pointer-events: auto;            /* clickable if you turn it into <a> */
+  text-transform: uppercase;
+  pointer-events: auto;
+  transition: box-shadow .3s ease, filter .3s ease, transform .3s ease;
 }
 
-/* subtle gold “end caps” to finish the edges */
 .corner-ribbon__text::before,
 .corner-ribbon__text::after{
   content:"";
-  display:block;
-  width:12px;
-  height:100%;
-  background:#d4af37;
-  box-shadow: inset 0 0 10px rgba(0,0,0,.35);
+  position:absolute;
+  top:50%;
+  width:1.9rem;
+  height:78%;
+  background:var(--ribbon-tail-bg, var(--ribbon-band-bg));
+  opacity:.95;
+  transform:translateY(-50%) skewX(-16deg);
+  border-radius:.6rem;
 }
 
-/* optional small fold faces for wrap illusion */
-.corner-ribbon.corner-ribbon--tr::before,
-.corner-ribbon.corner-ribbon--tr::after{
+.corner-ribbon__text::before{
+  left:-1.55rem;
+  clip-path:polygon(100% 0,0 0,78% 100%,100% 100%);
+}
+
+.corner-ribbon__text::after{
+  right:-1.55rem;
+  clip-path:polygon(0 0,100% 0,100% 100%,22% 100%);
+}
+
+.corner-ribbon__bow{
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.55rem;
+  height: 1.95rem;
+  flex: none;
+}
+
+.corner-ribbon__bow::before,
+.corner-ribbon__bow::after{
   content:"";
   position:absolute;
-  background:#000;
-  border:1px solid rgba(0,0,0,.15);
-  box-shadow:0 2px 6px rgba(0,0,0,.18);
-  z-index:-1;
+  width:1.8rem;
+  height:1.8rem;
+  background:var(--ribbon-bow-loop);
+  border-radius:1.1rem 1.1rem 0.75rem 0.75rem;
+  top:50%;
+  filter:drop-shadow(0 3px 6px rgba(0,0,0,.25));
 }
 
-/* top face */
-.corner-ribbon.corner-ribbon--tr::before{
-  top:-6px;
-  right:46%;
-  width:30%;
-  height:6px;
-  border-top:2px solid #d4af37;
+.corner-ribbon__bow::before{
+  left:0.25rem;
+  transform:translate(-55%, -52%) rotate(45deg);
 }
 
-/* right face */
-.corner-ribbon.corner-ribbon--tr::after{
-  top:22%;
-  right:-6px;
-  width:6px;
-  height:30%;
-  border-right:2px solid #d4af37;
+.corner-ribbon__bow::after{
+  right:0.25rem;
+  transform:translate(55%, -52%) rotate(-45deg);
 }
 
-/* gentle hover glow */
+.corner-ribbon__bow-knot{
+  position: relative;
+  width: 0.95rem;
+  height: 1.25rem;
+  background: var(--ribbon-bow-knot);
+  border-radius: 0.4rem;
+  box-shadow: inset 0 1px 1px rgba(255,255,255,.45), 0 2px 4px rgba(0,0,0,.3);
+}
+
+.corner-ribbon__bow-knot::before,
+.corner-ribbon__bow-knot::after{
+  content:"";
+  position:absolute;
+  bottom:-0.55rem;
+  width:0.8rem;
+  height:0.85rem;
+  background:var(--ribbon-bow-tail);
+  clip-path:polygon(50% 100%,0 0,100% 0);
+  border-radius:0 0 0.2rem 0.2rem;
+  filter:drop-shadow(0 2px 3px rgba(0,0,0,.25));
+}
+
+.corner-ribbon__bow-knot::before{
+  left:-0.6rem;
+  transform:skewX(-6deg);
+}
+
+.corner-ribbon__bow-knot::after{
+  right:-0.6rem;
+  transform:skewX(6deg);
+}
+
+.corner-ribbon__label{
+  display:inline-block;
+  max-width: 100%;
+  overflow:hidden;
+  text-overflow: ellipsis;
+}
+
+.corner-ribbon__text:focus-visible{
+  outline: 2px solid rgba(255,255,255,.8);
+  outline-offset: 2px;
+}
+
 .collection-media-{{ section.id }}:hover .corner-ribbon__text{
-  box-shadow: 0 6px 14px rgba(0,0,0,.3), 0 0 12px rgba(212,175,55,.35);
+  transform: translateY(-1px);
+  box-shadow: 0 20px 36px rgba(0,0,0,.28), 0 0 22px rgba(255,255,255,.2);
+  filter: saturate(1.1);
+}
+
+.ribbon-variant--crimson{
+  --ribbon-band-bg: linear-gradient(135deg, #d7263d 0%, #8f1030 100%);
+  --ribbon-tail-bg: linear-gradient(135deg, #b51232 0%, #640c1f 100%);
+  --ribbon-outline: rgba(255, 255, 255, 0.34);
+  --ribbon-shadow: 0 20px 34px rgba(143, 16, 48, 0.28);
+  --ribbon-bow-loop: linear-gradient(135deg, #ff7d8f 0%, #d7263d 95%);
+  --ribbon-bow-knot: linear-gradient(135deg, #ffd2da 0%, #c9184a 100%);
+  --ribbon-bow-tail: linear-gradient(135deg, #d7263d 0%, #8f1030 100%);
+}
+
+.ribbon-variant--onyx{
+  --ribbon-band-bg: linear-gradient(135deg, #2a303c 0%, #131721 100%);
+  --ribbon-tail-bg: linear-gradient(135deg, #1c202b 0%, #0b0d13 100%);
+  --ribbon-text-color: #f5f3ef;
+  --ribbon-outline: rgba(255, 255, 255, 0.18);
+  --ribbon-shadow: 0 22px 36px rgba(6, 11, 20, 0.4);
+  --ribbon-text-shadow: 0 1px 2px rgba(0,0,0,0.6);
+  --ribbon-bow-loop: linear-gradient(135deg, #4a5161 0%, #161b28 100%);
+  --ribbon-bow-knot: linear-gradient(135deg, #5f6776 0%, #1d2230 100%);
+  --ribbon-bow-tail: linear-gradient(135deg, #2a303c 0%, #121722 100%);
+}
+
+.ribbon-variant--pearl{
+  --ribbon-band-bg: linear-gradient(135deg, #f8f5f2 0%, #e1d7cd 100%);
+  --ribbon-tail-bg: linear-gradient(135deg, #e9ded3 0%, #d5c6b8 100%);
+  --ribbon-text-color: #403326;
+  --ribbon-outline: rgba(111, 91, 68, 0.25);
+  --ribbon-shadow: 0 18px 28px rgba(111, 91, 68, 0.22);
+  --ribbon-text-shadow: 0 1px 0 rgba(255,255,255,0.65);
+  --ribbon-bow-loop: linear-gradient(135deg, #f0e5dc 0%, #d6c3b3 100%);
+  --ribbon-bow-knot: linear-gradient(135deg, #faf6f2 0%, #d8c6b8 100%);
+  --ribbon-bow-tail: linear-gradient(135deg, #ede2d8 0%, #d5c3b3 100%);
+}
+
+.ribbon-variant--emerald{
+  --ribbon-band-bg: linear-gradient(135deg, #2c8c6c 0%, #0b3f2f 100%);
+  --ribbon-tail-bg: linear-gradient(135deg, #1f6b51 0%, #072d22 100%);
+  --ribbon-text-color: #ecfdf5;
+  --ribbon-outline: rgba(236, 253, 245, 0.2);
+  --ribbon-shadow: 0 20px 32px rgba(12, 64, 48, 0.32);
+  --ribbon-text-shadow: 0 1px 2px rgba(0,0,0,0.45);
+  --ribbon-bow-loop: linear-gradient(135deg, #4fbea0 0%, #1b644c 100%);
+  --ribbon-bow-knot: linear-gradient(135deg, #8ce2c7 0%, #1b644c 100%);
+  --ribbon-bow-tail: linear-gradient(135deg, #2c8c6c 0%, #0b3f2f 100%);
+}
+
+.corner-ribbon.corner-ribbon--preview{
+  --ribbon-width: 68%;
+  --ribbon-offset: 18%;
+  --ribbon-top: 48%;
+}
+
+.corner-ribbon.corner-ribbon--preview .corner-ribbon__text{
+  font-size: clamp(0.56rem, 1vw, 0.68rem);
+  padding: 0.55rem 1.6rem 0.55rem 1rem;
+  letter-spacing: 0.14em;
+}
+
+.corner-ribbon.corner-ribbon--preview .corner-ribbon__bow{
+  width: 2.35rem;
+  height: 1.7rem;
+}
+
+.corner-ribbon.corner-ribbon--preview .corner-ribbon__bow-knot{
+  width: 0.85rem;
+  height: 1.05rem;
+}
+
+.corner-ribbon.corner-ribbon--preview .corner-ribbon__bow-knot::before,
+.corner-ribbon.corner-ribbon--preview .corner-ribbon__bow-knot::after{
+  width: 0.72rem;
+  height: 0.75rem;
+  bottom: -0.5rem;
+}
+
+.corner-ribbon-gallery--{{ section.id }}{
+  margin: 0 0 clamp(1.5rem, 4vw, 3.4rem);
+  padding: clamp(1.4rem, 3vw, 2rem);
+  border-radius: 1.25rem;
+  background: linear-gradient(135deg, rgba(255,255,255,0.95) 0%, rgba(245,247,250,0.95) 100%);
+  box-shadow: 0 22px 46px rgba(15,23,42,0.08);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+}
+
+.corner-ribbon-gallery__headline{
+  margin: 0 0 1.2rem;
+  font-family: 'Open Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-size: clamp(1rem, 2vw, 1.28rem);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #1f2937;
+}
+
+.corner-ribbon-gallery__grid{
+  display: grid;
+  gap: 1.5rem;
+}
+
+@media(min-width: 768px){
+  .corner-ribbon-gallery__grid{
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media(min-width: 1200px){
+  .corner-ribbon-gallery__grid{
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.corner-ribbon-gallery__item{
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.corner-ribbon-gallery__stage{
+  position: relative;
+  aspect-ratio: 3 / 4;
+  border-radius: 1.1rem;
+  background: linear-gradient(160deg, #f7f7f8 0%, #e9edf3 100%);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.6), 0 20px 36px rgba(15,23,42,0.08);
+  overflow: hidden;
+}
+
+.corner-ribbon-gallery__mock{
+  position: absolute;
+  inset: 14% 16% 18%;
+  border-radius: 0.9rem;
+  background: linear-gradient(135deg, rgba(15,23,42,0.12), rgba(15,23,42,0.24));
+  opacity: 0.18;
+}
+
+.corner-ribbon-gallery__legend{
+  margin: 0;
+  font-size: 0.86rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #1f2937;
+}
+
+.corner-ribbon-gallery__description{
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: #4b5563;
+}
+
+.corner-ribbon-gallery__tag{
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #6b7280;
 }
 
 /* responsive tweak */
 @media (max-width: 767px){
   .corner-ribbon.corner-ribbon--tr{
-    --ribbon-width: 30rem;
-    --ribbon-offset: 3.6rem;
-    --ribbon-top: 15.3rem;
+    --ribbon-width: 24rem;
+    --ribbon-offset: 2.8rem;
+    --ribbon-top: 12.2rem;
   }
-  .corner-ribbon__text{ font-size: 11px; padding: 8px 0; }
+
+  .corner-ribbon__text{
+    font-size: clamp(0.58rem, 3vw, 0.72rem);
+    padding: 0.6rem 1.6rem 0.6rem 1rem;
+    letter-spacing: 0.1em;
+  }
+
+  .corner-ribbon__bow{
+    width: 2.25rem;
+    height: 1.7rem;
+  }
+
+  .corner-ribbon__bow-knot{
+    width: 0.82rem;
+    height: 1.05rem;
+  }
+
+  .corner-ribbon__bow-knot::before,
+  .corner-ribbon__bow-knot::after{
+    width: 0.7rem;
+    height: 0.75rem;
+    bottom: -0.48rem;
+  }
 }
 
 
@@ -914,6 +1165,77 @@ For inquiries or permissions, contact daniel@section.store
     <div class="section-{{ section.id }}-settings">
       {% if heading != blank %}
         <div class="collection-heading-{{ section.id }}">{{ heading }}</div>
+      {% endif %}
+      {% if show_ribbon_preview %}
+        <div class="corner-ribbon-gallery corner-ribbon-gallery--{{ section.id }}">
+          <p class="corner-ribbon-gallery__headline">Ribbon design previews</p>
+          <div class="corner-ribbon-gallery__grid">
+            <div class="corner-ribbon-gallery__item">
+              <div class="corner-ribbon-gallery__stage">
+                <div class="corner-ribbon-gallery__mock"></div>
+                <div class="corner-ribbon corner-ribbon--tr corner-ribbon--preview ribbon-variant--crimson">
+                  <span class="corner-ribbon__text">
+                    <span class="corner-ribbon__bow" aria-hidden="true">
+                      <span class="corner-ribbon__bow-knot"></span>
+                    </span>
+                    <span class="corner-ribbon__label">Signature Offer</span>
+                  </span>
+                </div>
+              </div>
+              <p class="corner-ribbon-gallery__legend">Crimson satin</p>
+              <p class="corner-ribbon-gallery__description">Vibrant scarlet satin with a polished bow for high-impact promotions.</p>
+              <span class="corner-ribbon-gallery__tag">Variant: Crimson</span>
+            </div>
+            <div class="corner-ribbon-gallery__item">
+              <div class="corner-ribbon-gallery__stage">
+                <div class="corner-ribbon-gallery__mock"></div>
+                <div class="corner-ribbon corner-ribbon--tr corner-ribbon--preview ribbon-variant--onyx">
+                  <span class="corner-ribbon__text">
+                    <span class="corner-ribbon__bow" aria-hidden="true">
+                      <span class="corner-ribbon__bow-knot"></span>
+                    </span>
+                    <span class="corner-ribbon__label">Executive Release</span>
+                  </span>
+                </div>
+              </div>
+              <p class="corner-ribbon-gallery__legend">Onyx luxe</p>
+              <p class="corner-ribbon-gallery__description">Moody charcoal palette with champagne highlights for premium drops.</p>
+              <span class="corner-ribbon-gallery__tag">Variant: Onyx</span>
+            </div>
+            <div class="corner-ribbon-gallery__item">
+              <div class="corner-ribbon-gallery__stage">
+                <div class="corner-ribbon-gallery__mock"></div>
+                <div class="corner-ribbon corner-ribbon--tr corner-ribbon--preview ribbon-variant--pearl">
+                  <span class="corner-ribbon__text">
+                    <span class="corner-ribbon__bow" aria-hidden="true">
+                      <span class="corner-ribbon__bow-knot"></span>
+                    </span>
+                    <span class="corner-ribbon__label">Gift Wrapped</span>
+                  </span>
+                </div>
+              </div>
+              <p class="corner-ribbon-gallery__legend">Pearl cream</p>
+              <p class="corner-ribbon-gallery__description">Soft neutrals and delicate shadows for wedding or gifting campaigns.</p>
+              <span class="corner-ribbon-gallery__tag">Variant: Pearl</span>
+            </div>
+            <div class="corner-ribbon-gallery__item">
+              <div class="corner-ribbon-gallery__stage">
+                <div class="corner-ribbon-gallery__mock"></div>
+                <div class="corner-ribbon corner-ribbon--tr corner-ribbon--preview ribbon-variant--emerald">
+                  <span class="corner-ribbon__text">
+                    <span class="corner-ribbon__bow" aria-hidden="true">
+                      <span class="corner-ribbon__bow-knot"></span>
+                    </span>
+                    <span class="corner-ribbon__label">Seasonal Special</span>
+                  </span>
+                </div>
+              </div>
+              <p class="corner-ribbon-gallery__legend">Emerald silk</p>
+              <p class="corner-ribbon-gallery__description">Deep evergreen gradient with luminous bow—ideal for festive messaging.</p>
+              <span class="corner-ribbon-gallery__tag">Variant: Emerald</span>
+            </div>
+          </div>
+        </div>
       {% endif %}
       <div class="collection-slider-{{ section.id }} swiper preview"
         data-gap="{{ slider_gap }}"
@@ -992,11 +1314,14 @@ For inquiries or permissions, contact daniel@section.store
                       </div>                                      
                   {% endif %}                
                 {% endif %} 
-                 <div class="corner-ribbon corner-ribbon--tr">
-    <span class="corner-ribbon__text">
-      {{ section.settings.badge_text | default: "Free 30-Day Returns" }}
-    </span>
-  </div>     
+                <div class="corner-ribbon corner-ribbon--tr ribbon-variant--{{ ribbon_variant | default: 'crimson' }}">
+                  <span class="corner-ribbon__text">
+                    <span class="corner-ribbon__bow" aria-hidden="true">
+                      <span class="corner-ribbon__bow-knot"></span>
+                    </span>
+                    <span class="corner-ribbon__label">{{ badge_text | default: "Free 30-Day Returns" | escape }}</span>
+                  </span>
+                </div>
               </{% if link_url != blank %}a{% else %}div{% endif %}>
                 <div class="collection-slide-content-{{ section.id }}">
                   <div class="collection-slide-content-top-{{ section.id }}">
@@ -1278,6 +1603,47 @@ For inquiries or permissions, contact daniel@section.store
         "type": "text_alignment",
         "id": "heading_align_mobile",
         "label": "Alignment - mobile"
+      },
+      {
+        "type": "header",
+        "content": "Ribbon"
+      },
+      {
+        "type": "text",
+        "id": "badge_text",
+        "label": "Ribbon text",
+        "default": "Free 30-Day Returns"
+      },
+      {
+        "type": "select",
+        "id": "ribbon_variant",
+        "label": "Ribbon design",
+        "default": "crimson",
+        "options": [
+          {
+            "value": "crimson",
+            "label": "Crimson satin"
+          },
+          {
+            "value": "onyx",
+            "label": "Onyx luxe"
+          },
+          {
+            "value": "pearl",
+            "label": "Pearl cream"
+          },
+          {
+            "value": "emerald",
+            "label": "Emerald silk"
+          }
+        ]
+      },
+      {
+        "type": "checkbox",
+        "id": "show_ribbon_preview",
+        "label": "Show design previews",
+        "info": "Display all ribbon variations above the slider.",
+        "default": true
       },
       {
         "type": "header",
